@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102747">
+<title>Her Planner</title>
+<style>
+:root{--navy:#102747;--blue:#31577f;--powder:#a9c9ea;--pale:#eaf2fc;--white:#fff;--ink:#18365b;--muted:#64809d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eaf2fc,#f8fbff);font-family:Georgia,'Times New Roman',serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:25px 20px 20px;border-radius:0 0 25px 25px}
+header small{letter-spacing:2px;color:#bdd5f0}h1{font-size:2rem;margin:8px 0}header p{color:#c5d9f0;margin:0}
+nav{display:flex;gap:8px;overflow:auto;padding:14px 12px;position:sticky;top:0;background:#eaf2fc;z-index:3}
+nav button,.btn{border:0;border-radius:12px;padding:10px 14px;background:#d5e5f7;color:#18365b;font-weight:600;white-space:nowrap;cursor:pointer}
+nav button.active,.btn.primary{background:#31577f;color:white}
+main{max-width:850px;margin:auto;padding:8px 14px 35px}.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid #d5e3f3;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 4px 18px #18365b0b}
+h2{margin:8px 0 4px}h3{margin:5px 0 12px}.muted{color:var(--muted);font-size:.9rem}
+input,textarea,select{width:100%;padding:12px;border:1px solid #bfd2e8;border-radius:10px;background:#fbfdff;color:#18365b;font:inherit;margin:5px 0 10px}
+textarea{min-height:100px;resize:vertical}label{font-size:.9rem;font-weight:bold}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.item{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid #e5edf7}.item:last-child{border:0}
+.item input[type=checkbox]{width:auto;margin:0;accent-color:#31577f}.item span{flex:1}.done{text-decoration:line-through;color:#8094aa}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.tile{background:#eaf2fc;border-radius:14px;padding:14px}.tile b{display:block;font-size:1.35rem;margin-top:5px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{min-height:66px;background:#edf4fc;border-radius:9px;padding:6px;font-size:.85rem}.day.today{outline:2px solid #4779ac}.day em{display:block;font-size:.68rem;color:#4779ac;margin-top:4px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.vision{background:#eaf2fc;border-radius:14px;overflow:hidden}.vision img{width:100%;height:115px;object-fit:cover;background:#d5e5f7}.vision div{padding:10px}.vision button{margin-top:7px}
+footer{text-align:center;color:#64809d;font-size:.8rem;padding:15px}
+@media(min-width:650px){header{padding-left:max(25px,calc((100% - 820px)/2));}nav{justify-content:center}}
+</style>
+</head>
+<body>
+<header><small>2027 EDITION · YOUR PERSONAL PLANNER</small><h1>Her Planner ♡</h1><p>Plan gently. Grow steadily. Make room for good things.</p></header>
+<nav id="nav">
+<button class="active" data-page="home">Home</button><button data-page="monthly">Monthly</button><button data-page="vision">Vision board</button><button data-page="selfcare">Self-care</button><button data-page="school">School</button><button data-page="tasks">To-do</button><button data-page="journal">Journal</button><button data-page="notes">Notes</button>
+</nav>
+<main>
+<section id="home" class="panel active"><div class="card"><h2>Your dashboard ♡</h2><p class="muted">A quick look at your planner.</p><div class="grid"><div class="tile">Open tasks<b id="taskCount">0</b></div><div class="tile">School tasks<b id="schoolCount">0</b></div><div class="tile">Self-care checked<b id="careCount">0</b></div></div></div><div class="card"><h3>A little reminder</h3><p>Small steps still count. You don't have to do everything today.</p></div><div class="card"><h3>Quick add a task</h3><div class="row"><input id="quickTask" placeholder="Something to remember"><button class="btn primary" onclick="addTask()">Add</button></div></div></section>
+<section id="monthly" class="panel"><div class="card"><h2>Monthly overview</h2><p class="muted">Choose a month and jot down what matters.</p><div class="row"><select id="monthSelect"></select><input id="yearSelect" type="number" value="2027" aria-label="Year"></div><div id="calendar" class="calendar"></div></div><div class="card"><h3>Important dates & plans</h3><label>Date</label><input id="eventDate" type="date"><label>What is happening?</label><input id="eventText" placeholder="Birthday, deadline, appointment..."><button class="btn primary" onclick="addEvent()">Add to month</button><div id="events"></div></div><div class="card"><h3>Monthly focus</h3><textarea id="monthlyFocus" placeholder="My priorities, things to look forward to, and what I want this month to feel like..."></textarea></div></section>
+<section id="vision" class="panel"><div class="card"><h2>My vision board ✧</h2><p class="muted">Collect words, goals, places, ideas and images that inspire you.</p><label>Title or intention</label><input id="visionTitle" placeholder="e.g. Learn something new"><label>Image URL (optional)</label><input id="visionImage" type="url" placeholder="Paste an image link, or leave blank"><label>Why it matters</label><textarea id="visionText" placeholder="Add a little description..."></textarea><button class="btn primary" onclick="addVision()">Add to vision board</button></div><div id="visionBoard" class="board"></div><div class="card"><h3>My words for the year</h3><textarea id="visionWords" placeholder="Words, quotes in your own words, values, reminders..."></textarea></div></section>
+<section id="selfcare" class="panel"><div class="card"><h2>Self-care pages ♡</h2><p class="muted">A gentle check-in. This is about how you feel, not about being perfect.</p><label>How am I feeling?</label><select id="mood"><option>Choose a mood...</option><option>Calm</option><option>Happy</option><option>Hopeful</option><option>Tired</option><option>Overwhelmed</option><option>Unsure</option><option>Grateful</option></select><label>What do I need today?</label><textarea id="needs" placeholder="Rest, encouragement, a break, help with something..."></textarea></div><div class="card"><h3>Gentle care checklist</h3><div id="careList"></div><button class="btn" onclick="resetCare()">Reset checklist</button></div><div class="card"><h3>Little things that help me reset</h3><textarea id="resetIdeas" placeholder="A calming playlist, a walk, reading, talking to someone I trust..."></textarea></div><div class="card"><h3>Gratitude notes</h3><textarea id="gratitude" placeholder="Three things I appreciate today..."></textarea></div></section>
+<section id="school" class="panel"><div class="card"><h2>School planner ✎</h2><label>Assignment</label><input id="schoolName" placeholder="Assignment or project"><div class="row"><select id="subject"><option>English</option><option>Math</option><option>Science</option><option>Agriscience</option><option>Spanish</option><option>History</option><option>Other</option></select><input id="schoolDue" type="date"></div><button class="btn primary" onclick="addSchool()">Add assignment</button><div id="schoolList"></div></div></section>
+<section id="tasks" class="panel"><div class="card"><h2>To-do list</h2><div class="row"><input id="taskInput" placeholder="Add a task"><button class="btn primary" onclick="addTask()">Add</button></div><div id="taskList"></div></div></section>
+<section id="journal" class="panel"><div class="card"><h2>Dear diary... ♡</h2><label>Today's entry</label><textarea id="journalText" placeholder="Write freely..."></textarea><button class="btn primary" onclick="saveJournal()">Save entry</button><div id="journalEntries"></div></div></section>
+<section id="notes" class="panel"><div class="card"><h2>Notes & ideas</h2><textarea id="notesText" placeholder="Random thoughts, lists, ideas and reminders..."></textarea><p class="muted">Notes save automatically on this device.</p></div></section>
+</main><footer>Her Planner · made with a little bit of blue ♡</footer>
+<script>
+const $=id=>document.getElementById(id);let data={tasks:[],school:[],events:[],vision:[],journal:[],care:[false,false,false,false,false,false]};
+try{data={...data,...JSON.parse(localStorage.getItem('blueJournalData')||'{}')}}catch(e){}
+function save(){localStorage.setItem('blueJournalData',JSON.stringify(data));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(page){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.page));
+function addTask(){let v=$('taskInput').value||$('quickTask').value;if(!v.trim())return;data.tasks.push({text:v.trim(),done:false});$('taskInput').value='';$('quickTask').value='';save()}
+function addSchool(){if(!$('schoolName').value.trim())return;data.school.push({name:$('schoolName').value.trim(),subject:$('subject').value,due:$('schoolDue').value,done:false});$('schoolName').value='';save()}
+function addEvent(){if(!$('eventText').value.trim()||!$('eventDate').value)return;data.events.push({date:$('eventDate').value,text:$('eventText').value.trim()});$('eventText').value='';save()}
+function addVision(){if(!$('visionTitle').value.trim())return;data.vision.push({title:$('visionTitle').value.trim(),image:$('visionImage').value.trim(),text:$('visionText').value.trim()});$('visionTitle').value='';$('visionImage').value='';$('visionText').value='';save()}
+function saveJournal(){if(!$('journalText').value.trim())return;data.journal.unshift({date:new Date().toLocaleDateString(),text:$('journalText').value.trim()});$('journalText').value='';save()}
+function resetCare(){data.care=[false,false,false,false,false,false];save()}
+function render(){
+$('taskCount').textContent=data.tasks.filter(x=>!x.done).length;$('schoolCount').textContent=data.school.filter(x=>!x.done).length;$('careCount').textContent=data.care.filter(Boolean).length;
+$('taskList').innerHTML=data.tasks.map((x,i)=>`<div class="item"><input type="checkbox" ${x.done?'checked':''} onchange="data.tasks[${i}].done=this.checked;save()"><span class="${x.done?'done':''}">${esc(x.text)}</span><button class="btn" onclick="data.tasks.splice(${i},1);save()">×</button></div>`).join('');
+$('schoolList').innerHTML=data.school.map((x,i)=>`<div class="item"><input type="checkbox" ${x.done?'checked':''} onchange="data.school[${i}].done=this.checked;save()"><span class="${x.done?'done':''}"><b>${esc(x.name)}</b><br><small>${esc(x.subject)} · ${esc(x.due||'No due date')}</small></span><button class="btn" onclick="data.school.splice(${i},1);save()">×</button></div>`).join('');
+$('events').innerHTML=data.events.map((x,i)=>`<div class="item"><span><b>${esc(x.date)}</b> · ${esc(x.text)}</span><button class="btn" onclick="data.events.splice(${i},1);save()">×</button></div>`).join('');
+$('visionBoard').innerHTML=data.vision.map((x,i)=>`<div class="vision">${x.image?`<img src="${esc(x.image)}" alt="">`:'<div style="height:115px;display:grid;place-items:center;font-size:2rem">✧ ♡ ✧</div>'}<div><b>${esc(x.title)}</b><p class="muted">${esc(x.text)}</p><button class="btn" onclick="data.vision.splice(${i},1);save()">Remove</button></div></div>`).join('');
+const labels=['Drink water','Take a screen break','Move or stretch gently','Spend time on something I enjoy','Connect with someone supportive','Prepare for tomorrow'];$('careList').innerHTML=labels.map((x,i)=>`<div class="item"><input type="checkbox" ${data.care[i]?'checked':''} onchange="data.care[${i}]=this.checked;save()"><span>${x}</span></div>`).join('');
+$('journalEntries').innerHTML=data.journal.map(x=>`<div class="card"><small class="muted">${esc(x.date)}</small><p>${esc(x.text).replace(/\n/g,'<br>')}</p></div>`).join('');
+buildCalendar();
+}
+function buildCalendar(){let m=+$('monthSelect').value,y=+$('yearSelect').value;let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();let names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];$('calendar').innerHTML=names.map(x=>`<div class="muted">${x}</div>`).join('')+Array(first).fill('<div></div>').join('')+Array.from({length:days},(_,i)=>{let d=`${y}-${String(m+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`,ev=data.events.filter(x=>x.date===d);return `<div class="day"><b>${i+1}</b>${ev.map(x=>`<em>${esc(x.text)}</em>`).join('')}</div>`}).join('')}
+const months=['January','February','March','April','May','June','July','August','September','October','November','December'];$('monthSelect').innerHTML=months.map((x,i)=>`<option value="${i}">${x}</option>`).join('');$('monthSelect').value=new Date().getMonth();$('yearSelect').onchange=buildCalendar;$('monthSelect').onchange=buildCalendar;
+['monthlyFocus','visionWords','mood','needs','resetIdeas','gratitude','notesText'].forEach(id=>{let key='blueJournal_'+id;$(id).value=localStorage.getItem(key)||'';$(id).addEventListener('input',()=>localStorage.setItem(key,$(id).value))});
+render();
+</script></body></html>
